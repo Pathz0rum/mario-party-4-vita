@@ -258,13 +258,6 @@ int main(void)
     /* player settings (ux0:data/mp4/config.ini): the clock / core / pacing choices reach the platform layer through the environment, before the clocks start */
     mp5s_load();
     mp5s_apply_env();
-    {
-        /* Settings `lang` (en | fr, only fr on the European disc): the game's language number (GwLanguage, read by ResetGameStat) and the port's UI */
-        int lang = mp5_lang_init();
-        extern short GwLanguage;   /* game/gamework_data.h: s16 */
-        GwLanguage = (short) lang;
-        mp5_ui_lang_set(lang);
-    }
     mp5_boot_mark("config.txt, settings and language read");
     /* Clock Speed = 500 MHz (the default): 500 MHz through a PSVshellPlus profile (restarts the app once when it was just written); then the clock request / measurement */
     (void) mp5_psvshell_ensure();
@@ -350,6 +343,13 @@ int main(void)
         return -1;
     }
     melee_launch_guard_resume();
+    {
+        /* the disc is known now (mp5_disc_find): the language choice is settled with its ID */
+        extern short GwLanguage;   /* game/gamework_data.h: s16 */
+        const int lang = mp5_lang_init();
+        GwLanguage = (short) lang;
+        mp5_ui_lang_set(lang);
+    }
     /* disc: an extracted folder, or a raw ISO (disc_source=iso|folder in config.txt forces one) */
     {
         const char* want = melee_cfg_get("disc_source");

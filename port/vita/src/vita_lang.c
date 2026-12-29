@@ -3,6 +3,7 @@
  * French message files and font are read from that disc (see vita_lang_core.h).  Without it the choice falls back to English. */
 #include "vita_lang.h"
 #include "vita_lang_core.h"
+#include "vita_disc_find.h"
 #include "vita_options.h"
 #include "vita_log.h"
 #include <stdio.h>
@@ -10,19 +11,13 @@
 
 static int s_lang = MP5_LANG_ENGLISH;
 
-/* the disc in use: the 6-character ID in its boot.bin (sys/ folder layout); "GMPP01" is the European disc */
+/* the disc in use: the game ID the disc finder read from the image header (any format: ISO, RVZ, ...; mp5_disc_find runs before this).
+ * "GMPP01" is the European disc.  Before the disc is found, English only. */
 static unsigned disc_mask(void)
 {
-    const char* dir = melee_cfg_get("disc_root");
-    char p[300], id[7] = { 0 };
-    FILE* f;
-    if (!dir || !*dir) return MP5_LANG_DISC_MASK;
-    snprintf(p, sizeof p, "%s/sys/boot.bin", dir);
-    f = fopen(p, "rb");
-    if (!f) return MP5_LANG_DISC_MASK;
-    if (fread(id, 1, 6, f) != 6) id[0] = 0;
-    fclose(f);
-    return strcmp(id, "GMPP01") == 0 ? MP5_LANG_DISC_MASK_EUR : MP5_LANG_DISC_MASK;
+    const Mp5DFound* f = mp5_disc_find();
+    if (!f || f->res != MP5_FIND_OK) return MP5_LANG_DISC_MASK;
+    return strcmp(f->game_id, "GMPP01") == 0 ? MP5_LANG_DISC_MASK_EUR : MP5_LANG_DISC_MASK;
 }
 
 int mp5_lang_init(void)

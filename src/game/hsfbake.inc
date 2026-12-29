@@ -495,13 +495,32 @@ static BOOL BakePruneWalk(BAKEMODEL *b, HSFOBJECT *o, s32 depth)
     return all;
 }
 
+/* the model's root, or NULL once it is killed (Hu3DBakeKill clears b->hsf): the walks then stop instead of reading a freed model */
+static HSFOBJECT *BakeRoot(BAKEMODEL *b)
+{
+    if(!b->hsf) {
+        static s32 once;
+        if(!once) { /* a walk reached a killed model: report it once (log.txt on the Vita), then stop the bake for it */
+            once = 1;
+            fprintf(stderr, "[bake] walk on a killed model (state %d, model %d): stopped\n", (int)b->state, (int)(b->modelP ? b->modelP - Hu3DData : -1));
+        }
+        return NULL;
+    }
+    return b->hsf->root;
+}
+
 static void BakeFlags(BAKEMODEL *b)
 {
     s32 i;
+    HSFOBJECT *root = BakeRoot(b);
+    if(!root) {
+        b->state = BAKE_ST_DEAD;
+        return;
+    }
     memset(b->f, 0, b->objNum);
     bakeScanN = 0;
     b->full = 0;
-    BakeScan(b, b->hsf->root, NULL, FALSE, -1, FALSE, 0);
+    BakeScan(b, root, NULL, FALSE, -1, FALSE, 0);
     for(i=0; i<b->objNum; i++) {
         /* a node without parts (hidden, no faces) that stands still needs no drawing either */
         b->f[i] = (b->f[i] & 0xC0) ? 0 : BAKE_F_SKIP;
@@ -517,7 +536,7 @@ static void BakeFlags(BAKEMODEL *b)
             b->f[i] &= ~BAKE_F_SKIP;
         }
     }
-    BakePruneWalk(b, b->hsf->root, 0);
+    BakePruneWalk(b, root, 0);
 }
 
 static BOOL BakeAttrEq(const HSFATTRIBUTE *a, const HSFATTRIBUTE *b)
@@ -974,12 +993,17 @@ static void BakePlan(BAKEMODEL *b)
     float size;
     s32 *rep;
 
+    HSFOBJECT *root = BakeRoot(b);
+    if(!root) {
+        b->state = BAKE_ST_DEAD;
+        return;
+    }
     b->jobNum = b->jobCur = 0;
     bakeScanN = 0;
     bakeScanFail = FALSE;
     b->full = 1;
     memset(b->f, 0, b->objNum);
-    BakeScan(b, b->hsf->root, &ident, FALSE, -1, FALSE, 0);
+    BakeScan(b, root, &ident, FALSE, -1, FALSE, 0);
     b->full = 0;
     if(bakeScanFail) {
         b->state = BAKE_ST_DEAD;
@@ -1233,10 +1257,15 @@ static void BakeBreak(BAKEMODEL *b)
             BakeClassDrop(b, i);
         }
     }
+    HSFOBJECT *root = BakeRoot(b);
+    if(!root) {
+        b->state = BAKE_ST_DEAD;
+        return;
+    }
     memset(b->f, 0, b->objNum);
     bakeScanN = 0;
     b->full = 0;
-    BakeScan(b, b->hsf->root, NULL, FALSE, -1, FALSE, 0);
+    BakeScan(b, root, NULL, FALSE, -1, FALSE, 0);
     for(i=0; i<bakeScanN; i++) {
         BAKEPART *p = &b->part[i];
         if(p->dyn && p->cls) {

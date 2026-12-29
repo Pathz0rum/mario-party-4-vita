@@ -4,12 +4,19 @@
 #include "vita_lang.h"
 #include "vita_lang_core.h"
 #include "vita_options.h"
+#include "vita_disc_find.h"
+#include "disc/mp5_dfind.h"
 #include "ui/ui_strings.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 void melee_vita_log_boot(const char* f, ...) { (void) f; }
+
+/* the disc finder: the test sets the game ID it "found" (the host has no card) */
+static Mp5DFound s_disc;
+const Mp5DFound* mp5_disc_find(void) { return &s_disc; }
+static void set_disc(Mp5DFindResult res, const char* id) { s_disc.res = res; snprintf(s_disc.game_id, sizeof s_disc.game_id, "%s", id); }
 static int fails;
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
 
@@ -35,9 +42,14 @@ int main(void)
     CHECK(mp5_lang_parse("fr", 0, MP5_LANG_DISC_MASK) == MP5_LANG_ENGLISH);   /* USA disc: no French */
     CHECK(mp5_lang_parse("de", 0, MP5_LANG_DISC_MASK_EUR) == MP5_LANG_ENGLISH);
     CHECK(mp5_lang_parse("xx", 0, MP5_LANG_DISC_MASK_EUR) == MP5_LANG_ENGLISH);
-    /* vita_lang.c through the config store: the disc folder's sys/boot.bin names the disc */
+    /* vita_lang.c through the config store: the disc finder's game ID (any dump format) names the disc */
+    set_disc(MP5_FIND_NONE, "");
     melee_cfg_set("lang", "fr");
-    CHECK(mp5_lang_init() == MP5_LANG_ENGLISH && !strcmp(melee_cfg_get("lang_active"), "en"));   /* no disc_root: English */
+    CHECK(mp5_lang_init() == MP5_LANG_ENGLISH && !strcmp(melee_cfg_get("lang_active"), "en"));   /* no disc found: English */
+    set_disc(MP5_FIND_OK, "GMPE01");
+    CHECK(mp5_lang_init() == MP5_LANG_ENGLISH && !strcmp(melee_cfg_get("lang_active"), "en"));   /* USA disc: no French */
+    set_disc(MP5_FIND_OK, "GMPP01");
+    CHECK(mp5_lang_init() == MP5_LANG_FRANCE && !strcmp(melee_cfg_get("lang_active"), "fr") && mp5_lang_current() == MP5_LANG_FRANCE);   /* EUR disc: French */
     melee_cfg_set("lang", "en");
     CHECK(mp5_lang_init() == MP5_LANG_ENGLISH && !strcmp(melee_cfg_get("lang_active"), "en") && mp5_lang_current() == MP5_LANG_ENGLISH);
     /* string table: every id has text, none empty, no stray line breaks */
