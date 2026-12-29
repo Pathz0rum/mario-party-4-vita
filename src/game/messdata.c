@@ -3,6 +3,7 @@
 #ifdef TARGET_PC
 #include <port/byteswap.h>
 #include "mp5_msgfix.h"
+#include "game/gamework_data.h"
 #endif
 
 static void *MessData_MesDataGet(void *messdata, u32 id)
@@ -95,7 +96,8 @@ void *MessData_MesPtrGet(void *messdata, u32 id)
 #ifdef TARGET_PC
         // Vita port: messages with GameCube wording (Memory Card, Rumble Feature, ...) are replaced as they are read (port/config/mp5_msgfix.c)
         void *mes = _MessData_MesPtrGet(bank, id);
-        const unsigned char *fixed = mp5_msgfix((const unsigned char *)mes, id);
+        /* the English-only wording fixes never touch the French text (GwLanguage 3) */
+        const unsigned char *fixed = GWLanguageGet() == 3 ? NULL : mp5_msgfix((const unsigned char *)mes, id);
         return fixed ? (void *)fixed : mes;
 #else
         return _MessData_MesPtrGet(bank, id);

@@ -1625,6 +1625,10 @@ void HuWinMesRead(s32 mess_data_no)
         if (LanguageNo == 0) {
             mess_path = mesDataTbl[messDataNo];
         }
+        else if (LanguageNo == 3) {
+            /* Vita port, French (GMPP01 overlay): the table's mini_f / board_f entries (LanguageNo * 2, as the PAL path) */
+            mess_path = mesDataTbl[messDataNo + (LanguageNo * 2)];
+        }
         else {
             mess_path = mesDataTbl[messDataNo + 2];
         }

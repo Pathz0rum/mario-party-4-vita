@@ -169,6 +169,7 @@ static int build(int ovl, int evt, int mg)
     if (ovl == DLL_bootDll) {
         add_dir(DATADIR_EFFECT); add_dir(DATADIR_WIN); add_dir(DATADIR_GAMEMES); add_dir(DATADIR_MGCONST);
         if (GWLanguageGet() == 1) add_path("mess/board_e.dat");
+        else if (GWLanguageGet() == 3) add_path("mess/board_f.dat");   /* French: the European disc's message file (GMPP01) */
         add_dir(DATADIR_TITLE);
         add_sound(0, -1); add_sound(-1, 0);
         NEXT(DLL_modeseldll);

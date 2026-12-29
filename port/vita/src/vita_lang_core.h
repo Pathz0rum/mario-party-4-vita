@@ -18,8 +18,10 @@ extern "C" {
 /* the game's own language numbers (include/game/gamework.h) */
 enum { MP5_LANG_JAPAN = 0, MP5_LANG_ENGLISH = 1, MP5_LANG_GERMANY = 2, MP5_LANG_FRANCE = 3, MP5_LANG_ITALY = 4, MP5_LANG_SPAIN = 5 };
 
-/* languages whose message data is on the disc AND are cleared for use (bit n = MP5_LANG_n) */
-#define MP5_LANG_DISC_MASK  (1u << MP5_LANG_ENGLISH)
+/* languages whose message data is on the disc AND are cleared for use (bit n = MP5_LANG_n).  French is cleared when the EUR disc (GMPP01) is the one in use:
+ * its mess/ *_f.dat files are the French overlay (the caller passes the mask that matches the disc it found). */
+#define MP5_LANG_DISC_MASK      (1u << MP5_LANG_ENGLISH)
+#define MP5_LANG_DISC_MASK_EUR  ((1u << MP5_LANG_ENGLISH) | (1u << MP5_LANG_FRANCE))
 /* languages that have message data on the disc at all (documentation / the host test; Japanese is present but not cleared) */
 #define MP5_LANG_ON_DISC    ((1u << MP5_LANG_ENGLISH) | (1u << MP5_LANG_JAPAN))
 
@@ -45,15 +47,12 @@ static inline int mp5_lang_pick(int sys, unsigned avail)
     int w = mp5_lang_wanted(sys);
     return (w >= 0 && (avail >> w & 1u)) ? w : MP5_LANG_ENGLISH;
 }
-/* config.txt value of `lang`: "auto" (or empty / unknown) = follow the system; otherwise a two-letter code */
+/* the player's Settings value of `lang` (en | fr): fr only when French is available on the disc in use; anything else, or empty, is English */
 static inline int mp5_lang_parse(const char* v, int sys, unsigned avail)
 {
-    static const char* const codes[6] = { "ja", "en", "de", "fr", "it", "es" };
-    int i;
-    if (v && v[0] && v[1] && !v[2])
-        for (i = 0; i < 6; ++i)
-            if (v[0] == codes[i][0] && v[1] == codes[i][1]) return (avail >> i & 1u) ? i : MP5_LANG_ENGLISH;
-    return mp5_lang_pick(sys, avail);
+    (void) sys;
+    if (v && v[0] == 'f' && v[1] == 'r' && !v[2] && (avail >> MP5_LANG_FRANCE & 1u)) return MP5_LANG_FRANCE;
+    return MP5_LANG_ENGLISH;
 }
 #ifdef __cplusplus
 }

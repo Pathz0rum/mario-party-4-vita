@@ -18,7 +18,8 @@ void GXDestroyTlutObj(GXTlutObj *obj) { (void)obj; }
 
 void PPCHalt(void) { host_log("PPCHalt"); abort(); }
 
-u8 OSGetLanguage(void) { return 0; }   /* the USA console has English only */
+extern s16 GwLanguage;
+u8 OSGetLanguage(void) { return (u8) GwLanguage; }   /* the Settings language (1 = English, 3 = French on the European disc); Japanese is not offered */
 
 void C_QUATMultiply(const Quaternion *p, const Quaternion *q, Quaternion *pq) { PSQUATMultiply(p, q, pq); }
 void C_QUATNormalize(const Quaternion *s, Quaternion *u) { PSQUATNormalize(s, u); }

@@ -516,7 +516,7 @@ static void Last5Main(void)
 	BoardWinCreate(2, messBase+10, BoardWinPortraitGetStar());
 	BoardWinWait();
 	BoardModelMotionShiftSet(hostMdl, hostMot[5], 0.0f, 4.0f, HU3D_MOTATTR_NONE);
-	HuPrcVSleep(8);
+	HuPrcVSleep();
 	BoardModelMotionShiftSet(hostMdl, hostMot[6], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
 	for(temp_r31=0; temp_r31<4; temp_r31++) {
 		temp_r30 = sp28[temp_r31];
@@ -582,7 +582,7 @@ static void Last5Main(void)
 		}
 	}
 	BoardModelMotionStart(hostMdl, hostMot[5], 0x40000004);
-	HuPrcVSleep(8);
+	HuPrcVSleep();
 	BoardModelMotionShiftSet(hostMdl, 1, 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
 	BoardWinCreate(2, messBase+15, BoardWinPortraitGetStar());
 	BoardWinWait();
@@ -645,7 +645,7 @@ static void Last5Main(void)
 	BoardWinInsertMesSet(BoardPlayerGetCharMess(temp_r30), 3);
 	BoardWinWait();
 	BoardModelMotionShiftSet(hostMdl, hostMot[5], 0.0f, 4.0f, HU3D_MOTATTR_NONE);
-	HuPrcVSleep(8);
+	HuPrcVSleep();
 	BoardModelMotionShiftSet(hostMdl, hostMot[6], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
 	temp_r19 = 0;
 	temp_r29 = 3;
@@ -669,7 +669,7 @@ static void Last5Main(void)
 	BoardPlayerIdleSet(temp_r30);
 	sp3C = sp48;
 	BoardModelMotionStart(hostMdl, hostMot[5], 0x40000004);
-	HuPrcVSleep(8);
+	HuPrcVSleep();
 	BoardModelMotionShiftSet(hostMdl, 1, 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
 	CreateLast5Roulette();
 	SetLast5RouletteFade(1);

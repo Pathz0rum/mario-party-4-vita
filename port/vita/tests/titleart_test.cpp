@@ -46,7 +46,7 @@ static int sceKernelDeleteThread(int) { return 0; }
 static int sceAppMgrAppParamGetString(int, int, char* o, unsigned n) { std::snprintf(o, n, "MP4V00001"); return 0; }
 enum { SCE_SYSMODULE_LIVEAREA = 1, SCE_SYSMODULE_LOADED = 0 };
 static int g_handed; static int sceSysmoduleIsLoaded(int) { return -1; } static int sceSysmoduleLoadModule(int) { return 0; }
-static int sceLiveAreaReplaceAllForTitleSync(const char* dir, const char* id, const void*) {
+static int sceLiveAreaReplaceAllSync(const char* dir, const char* id, const void*) {
     for (const char* n : {"template.xml", "bg0.png", "startup.png"}) if (access((Real(dir) + "/" + n).c_str(), F_OK) || std::strcmp(id, "MP4V00001")) std::abort();
     ++g_handed; return 0;
 }

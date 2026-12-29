@@ -4,10 +4,10 @@
 set(MP5_GX_BACKEND "null" CACHE STRING "vgx back end: null | gl | gxm | vitagl")
 option(MP5_VGX_FETWO "Compile VGX two-core FE clone B" OFF)
 
-set(GXR ${CMAKE_CURRENT_LIST_DIR})
-set(SDK ${GXR}/../sdk/dolphin)
-set(VGX ${GXR}/vgx)
-set(SGX ${GXR}/sdk-gx)
+set(GXR "${CMAKE_CURRENT_LIST_DIR}")
+set(SDK "${GXR}/../sdk/dolphin")
+set(VGX "${GXR}/vgx")
+set(SGX "${GXR}/sdk-gx")
 
 if(MP5_VITA)
   set(_gx_opt -O3 -fno-math-errno -fno-trapping-math -fno-unwind-tables -fno-asynchronous-unwind-tables -munaligned-access -ffunction-sections -fdata-sections)
@@ -24,7 +24,7 @@ target_include_directories(mp5_gxsdk PUBLIC ${SGX}/include "${SDK}/include")
 target_include_directories(mp5_gxsdk PRIVATE "${SDK}/src/dolphin/gx" "${SDK}/src")
 target_include_directories(mp5_gxsdk SYSTEM PUBLIC "${VGX}/include")
 target_compile_definitions(mp5_gxsdk PUBLIC PORT_GX=1 PRIVATE ${_gx_defs})
-target_compile_options(mp5_gxsdk PRIVATE -w ${_gx_opt} -fno-strict-aliasing -fms-extensions "SHELL:-include ${SGX}/port/gx_prelude.h")
+target_compile_options(mp5_gxsdk PRIVATE -w ${_gx_opt} -fno-strict-aliasing -fms-extensions "-include;${SGX}/port/gx_prelude.h")
 
 file(GLOB VGX_SRCS "${VGX}/vgx/src/*.cpp")
 if(NOT MP5_VGX_FETWO)
@@ -69,7 +69,7 @@ endif()
 # out-of-line GXPosition*/GXColor*/... for the game (its TARGET_PC GXVert.h declares them extern, aurora style)
 add_library(mp5_gxvert STATIC ${CMAKE_CURRENT_LIST_DIR}/mp5_gx_vert.c)
 target_link_libraries(mp5_gxvert PUBLIC mp5_gxsdk)
-target_compile_options(mp5_gxvert PRIVATE -w ${_gx_opt} "SHELL:-include ${SGX}/port/gx_prelude.h")
+target_compile_options(mp5_gxvert PRIVATE -w ${_gx_opt} "-include;${SGX}/port/gx_prelude.h")
 
 # direct-GXM back end (port/gxm): mp5_gxm_backend is the real thing for gxm and a stub of the mp5_gxm_* interface otherwise
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../gxm gxm_build)

@@ -29,7 +29,7 @@ typedef struct {
     HSFOBJECT *obj; // 0030
 } HuObjUnk;
 
-void fn_1_29C();
+void fn_1_29C(omObjData *);
 void fn_1_28F8(Vec *arg0, Vec *arg1);
 void fn_1_37DC(omObjData *);
 void fn_1_439C(omObjData *);

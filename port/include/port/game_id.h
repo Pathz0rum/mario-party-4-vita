@@ -11,6 +11,8 @@
 
 /* the player's disc: GMPE01, revision 0 or 1 (byte 7 of the header) */
 #define GAME_DISC_ID "GMPE01"
+/* the European disc (PAL, GMPP01): the French overlay is read from it; the rest of the port reads the USA disc */
+#define GAME_DISC_ID_EUR "GMPP01"
 #define GAME_DISC_ID_CODE "GMPE"
 #define GAME_DISC_MAKER "01"
 #define GAME_DISC_REV_MAX 1

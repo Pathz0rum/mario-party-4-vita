@@ -30,7 +30,8 @@ def main(argv):
     for r in roots:
         files = [r] if os.path.isfile(r) else [os.path.join(d, f) for d, _, fs in os.walk(r) for f in fs if f.endswith(EXT)]
         for p in sorted(files):
-            if "/tests/" in p or "/test/" in p or p.endswith("_test.c") or SKIP.search(p):   # (host only)
+            q = p.replace(os.sep, "/")   # Windows paths use backslashes; the patterns below are slash-based
+            if "/tests/" in q or "/test/" in q or q.endswith("_test.c") or SKIP.search(q):   # (host only)
                 continue
             for n, l in scan_file(p):
                 bad += 1

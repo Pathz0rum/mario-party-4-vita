@@ -23,6 +23,8 @@ This is the first release, and a few things are still being worked on. If you hi
 - **Everyone needs the same version** of the port, and the same USA disc.
 - **Online depends on a small community server.** It has a limit for each day and can be switched off for repairs.
 - **Lost Wi-Fi:** a short break is waited out. After a longer one the computer takes your place; online you can come back into the party.
+- **French:** the game text is Nintendo's French, from your own EUR disc (see [Install](INSTALL.md)). The menu labels are in English. Only the GMPP01 (European) disc has French.
+- **Not tested on a Vita yet:** the language setting and French overlay were checked by host tests and VPK packaging checks only. The LiveArea hand-off call (`sceLiveAreaReplaceAllSync`) is not verified on hardware: if it fails, the game only logs it.
 - **No rumble cues in parties:** the five minigames that shake the controller show "!!" marks instead.
 
 ## Install

@@ -58,7 +58,7 @@ void mp5_dfind_judge(const Mp5DFindOps* ops, const char* path, Mp5DFound* out)
         out->res = MP5_FIND_DAMAGED; snprintf(out->detail, sizeof out->detail, "%s: the disc header cannot be read", base_name(path)); goto done;
     }
     clean_id(out->game_id, hdr);
-    if (memcmp(hdr, MP5_DFIND_WANTED, 6) != 0) {
+    if (!mp5_dfind_id_ok((const char*) hdr)) {
         out->res = MP5_FIND_WRONG_GAME;
         snprintf(out->detail, sizeof out->detail, "%s is %s", base_name(path), out->game_id);
         goto done;

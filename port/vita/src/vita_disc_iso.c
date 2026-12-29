@@ -470,7 +470,7 @@ int mp5_disc_iso_preload(const char* path)
 static void mp5_disc_iso_preload_defaults(void)
 {
     static const char* const k_files[] = {
-        "data/gamemes.bin", "data/effect.bin", "data/win.bin", "data/mgconst.bin", "mess/board_e.dat", "mess/mini_e.dat",
+        "data/gamemes.bin", "data/effect.bin", "data/win.bin", "data/mgconst.bin", "mess/board_e.dat", "mess/mini_e.dat", "mess/board_f.dat", "mess/mini_f.dat",
         "data/inst.bin", "data/bpause.bin", "data/board.bin"
     };
     unsigned i, ok = 0;

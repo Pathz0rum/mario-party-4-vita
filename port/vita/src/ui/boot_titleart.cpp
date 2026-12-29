@@ -3,7 +3,7 @@
 // firstrun.c composes the title picture and its three LiveArea cuts (boot_disc.inc) and saves them as plain pixels in ux0:data/mp4/art.  The first
 // time the title screen is up, this worker turns them into 8-bit PNGs and puts them in the shell's copy of this game's LiveArea files,
 // ur0:appmeta/<TITLE_ID>/: icon0.png, pic0.png, livearea/contents/bg0.png and startup.png.  The home screen does not notice that files there change, so the
-// LiveArea is also handed over with the system's own call for that (sceLiveAreaReplaceAllForTitleSync, seen working in our Mario Party 5 port): it is there
+// LiveArea is also handed over with the system's own call for that (sceLiveAreaReplaceAllSync, seen working in our Mario Party 5 port): it is there
 // when the game closes.  There is no such call for the round icon and the splash; they follow after a restart of the console.
 //
 // Before the first of them is replaced, the four pictures of the package are copied to ux0:data/mp4/art/shipped; without that copy nothing is written.
@@ -26,8 +26,10 @@
 #include <psp2/io/stat.h>
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
-#include <psp2/livearea.h>
 #include <psp2/sysmodule.h>
+
+// Not in the SDK headers; exported by libSceLiveArea_stub (linked with SceLiveArea_stub_weak in port/cmake/vita.cmake).
+extern "C" int sceLiveAreaReplaceAllSync(const char* dir, const char* id, const void* opt);
 
 #include <atomic>
 #include <cstdio>
@@ -197,7 +199,7 @@ void HandOver(const char* titleId) {
     std::snprintf(to, sizeof to, "%s/template.xml", kLiveDir);
     if (!ReplaceFile(to, reinterpret_cast<const uint8_t*>(page), sizeof page - 1)) return;
     const int load = sceSysmoduleIsLoaded(SCE_SYSMODULE_LIVEAREA) == SCE_SYSMODULE_LOADED ? 0 : sceSysmoduleLoadModule(SCE_SYSMODULE_LIVEAREA);
-    const int e = load < 0 ? load : sceLiveAreaReplaceAllForTitleSync(kLiveDir, titleId, nullptr);
+    const int e = load < 0 ? load : sceLiveAreaReplaceAllSync(kLiveDir, titleId, nullptr);
     TA_LOG("[titleart] LiveArea handed to the home screen: 0x%08X", static_cast<unsigned>(e));
 }
 bool ReadStamp(Stamp& stamp) {

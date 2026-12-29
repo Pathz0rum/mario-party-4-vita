@@ -23,6 +23,7 @@ Use **L** and **R** to change page. Changes marked *Next start* need a restart. 
 | Touch Screen | On, Off | Tap a character, a board, a menu line or a button hint to choose it, or swipe to move one step. The top left corner is Start, the top right corner goes back. On the title screen, tap anywhere to start. |
 | Frame Counter | Off, On, Detailed | Shows how many pictures per second the game draws. |
 | Ping Display | Off, On | Shows the delay to the other players while you play together. |
+| Language | English, Français | Saved with your settings. Français needs the French files from your own disc (see [Install](INSTALL.md)); without them the game stays in English. The menu labels stay English. |
 
 ## Sound
 
