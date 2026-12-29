@@ -62,6 +62,16 @@ If one is missing the game tells you at start: **Cross** exits so you can instal
 
 Install a new VPK over the old one; disc image, saves and settings stay. To remove the game, delete the bubble, then `ux0:data/mp4/` (**your saves and online account are in there**), and `ur0:data/PSVshell/profiles/MP4V00001` if you used PSVshellPlus.
 
+## Français (texte officiel)
+
+Le texte français est la traduction officielle de Nintendo, lue depuis **votre** disque européen (GMPP01). Rien de traduit n'est fourni avec le VPK.
+
+1. Extrayez votre disque européen GMPP01 (Dolphin : « Extract Entire Disc »).
+2. Lancez `port/vita/tools/release/make_fr_overlay.py <dossier_disque_eur> <dossier_jeu>` : il copie `files/mess/board_f.dat` et `mini_f.dat` et vérifie leur SHA-256.
+3. Dans les Réglages du Vita, choisissez **Français**.
+
+Sans ces fichiers, le jeu reste en anglais. Les libellés du menu restent en anglais.
+
 ## If It Doesn't Start
 
 | The game says | What to do |

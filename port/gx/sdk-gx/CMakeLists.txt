@@ -30,7 +30,7 @@ option(SDKGX_CENSUS "host only: the GX register shadow's census (MELEE_GX_SHADOW
 if(SDKGX_CENSUS)
   target_compile_definitions(gxsdk PRIVATE PORT_GX_CENSUS=1)
 endif()
-target_compile_options(gxsdk PRIVATE -w -O2 -fno-strict-aliasing -fms-extensions "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/port/gx_prelude.h")
+target_compile_options(gxsdk PRIVATE -w -O2 -fno-strict-aliasing -fms-extensions "-include;${CMAKE_CURRENT_SOURCE_DIR}/port/gx_prelude.h")
 
 # ---- 2. the generic vgx core (front end + GLES2 back end + EGL host); Galaxy-only vgx_galaxy.cpp etc. are not part of vgx/vgx -------
 file(GLOB VGX_SRCS "${VGX}/vgx/src/*.cpp")

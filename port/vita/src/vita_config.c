@@ -6,6 +6,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef _WIN32   /* host test builds (MinGW has no setenv); the Vita uses setenv below */
+#define setenv(k, v, o) _putenv_s((k), (v))
+#endif
+
 #define CFG_MAX 96
 static struct { char key[48]; char val[96]; } s_cfg[CFG_MAX];
 static int s_cfg_count;

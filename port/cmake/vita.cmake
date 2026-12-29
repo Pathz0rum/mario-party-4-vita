@@ -231,6 +231,16 @@ function(mp5_vita_net_wire)
   target_include_directories(mp5_vita_net PRIVATE ${_gen} ${PORTD}/runtime ${MP5_VITA_SRC} ${PORTD}/config ${MP5_VITA_SRC}/ui ${PORTD}/net ${PORTD}/net/vendor ${PORTD}/net/ui ${PORTD}/gxm ${PORTD}/gx/sdk-gx/include)
 endfunction()
 
+# vita_create_vpk splits its -a arguments on whitespace (the SDK's separate_arguments), so a source tree path with spaces
+# breaks the packing. Each VPK resource is copied into the (space-free) build tree first and the copy is packed.
+function(mp5_vpk_stage out src dest)
+  set(_dst ${CMAKE_CURRENT_BINARY_DIR}/vpk_stage/${dest})
+  get_filename_component(_dst_dir ${_dst} DIRECTORY)
+  file(MAKE_DIRECTORY ${_dst_dir})
+  configure_file(${src} ${_dst} COPYONLY)
+  set(${out} ${_dst} PARENT_SCOPE)
+endfunction()
+
 function(mp5_vita_finish)
   # glue: compiled like the runtime (dolphin.h, the game's flags) -> mp5_game_target
   add_library(mp5_vita_glue STATIC ${PORTD}/vita/src/vita_glue.c ${PORTD}/vita/src/vita_disc_iso.c)
@@ -474,7 +484,8 @@ function(mp5_vita_finish)
   set(VITA_MKSFOEX_FLAGS "${VITA_MKSFOEX_FLAGS} -d ATTRIBUTE2=12")
   set(_vpk_extra_files)
   if(EXISTS "${PORTD}/vita/shaderpack/mp5_gxp.pack")
-    list(APPEND _vpk_extra_files FILE ${PORTD}/vita/shaderpack/mp5_gxp.pack shaders/mp5_gxp.pack)
+    mp5_vpk_stage(_st ${PORTD}/vita/shaderpack/mp5_gxp.pack shaders/mp5_gxp.pack)
+    list(APPEND _vpk_extra_files FILE ${_st} shaders/mp5_gxp.pack)
     find_program(_mp5_python python3)
     if(_mp5_python)   # a pack left behind by a generator or switch change: the game would compile shaders while it is played
       execute_process(COMMAND ${_mp5_python} -I ${PORTD}/vita/shaderpack/packstamp.py check RESULT_VARIABLE _mp5_stamp_rc OUTPUT_VARIABLE _mp5_stamp_out ERROR_VARIABLE _mp5_stamp_out)
@@ -484,24 +495,25 @@ function(mp5_vita_finish)
     endif()
   endif()
   if(EXISTS "${PORTD}/vita/shaderpack/mp5_warm.txt")   # programs to patch per overlay before their first draw (MP5_GXM_WARM)
-    list(APPEND _vpk_extra_files FILE ${PORTD}/vita/shaderpack/mp5_warm.txt shaders/mp5_warm.txt)
+    mp5_vpk_stage(_st ${PORTD}/vita/shaderpack/mp5_warm.txt shaders/mp5_warm.txt)
+    list(APPEND _vpk_extra_files FILE ${_st} shaders/mp5_warm.txt)
   endif()
   # player docs and licence texts travel with the VPK (the licenses folder must stay with every redistribution); a player build needs every one
   foreach(_f README.md INSTALL.md CONTROLS.md KNOWN-ISSUES.md SETTINGS.md MULTIPLAYER.md PRIVACY.md CHANGELOG.md CREDITS.md THIRD_PARTY_NOTICES.md licenses/README.md licenses/GPL-3.0.txt licenses/LGPL-3.0.txt licenses/LGPL-2.1.txt licenses/Apache-2.0.txt licenses/monocypher-LICENCE.md licenses/libco-ISC.txt licenses/musyx-CC0-1.0.txt licenses/xxHash-BSD-2-Clause.txt licenses/vgx-Unlicense.txt licenses/math-neon-MIT.txt licenses/taiHEN-MIT.txt licenses/newlib-COPYING.txt licenses/newlib-libgloss-COPYING.txt licenses/GCC-runtime-exception.txt licenses/DejaVu-Bitstream-Vera.txt licenses/Poppins-OFL.txt licenses/zstd-LICENSE.txt licenses/lzma-sdk-PUBLIC-DOMAIN.txt licenses/bzip2-LICENSE.txt)
     if(EXISTS ${MP5_ROOT}/${_f})
-      list(APPEND _vpk_extra_files FILE ${MP5_ROOT}/${_f} docs/${_f})
+      mp5_vpk_stage(_st ${MP5_ROOT}/${_f} docs/${_f})
+      list(APPEND _vpk_extra_files FILE ${_st} docs/${_f})
     elseif(MP5_PLAYER)
       message(FATAL_ERROR "MP5_PLAYER: ${_f} is missing: a release package needs it")
     else()
       message(STATUS "VPK without docs/${_f} (file missing)")
     endif()
   endforeach()
+  foreach(_p sce_sys/icon0.png sce_sys/pic0.png sce_sys/livearea/contents/bg0.png sce_sys/livearea/contents/startup.png sce_sys/livearea/contents/template.xml)
+    mp5_vpk_stage(_st ${_la}/${_p} ${_p})
+    list(APPEND _vpk_extra_files FILE ${_st} ${_p})
+  endforeach()
   vita_create_vpk(${GAME_DIR}.vpk ${MP5_VITA_TITLE_ID} eboot.bin
     VERSION ${MP5_VITA_VERSION} NAME "${GAME_NAME}"
-    ${_vpk_extra_files}
-    FILE ${_la}/sce_sys/icon0.png sce_sys/icon0.png
-    FILE ${_la}/sce_sys/pic0.png sce_sys/pic0.png
-    FILE ${_la}/sce_sys/livearea/contents/bg0.png sce_sys/livearea/contents/bg0.png
-    FILE ${_la}/sce_sys/livearea/contents/startup.png sce_sys/livearea/contents/startup.png
-    FILE ${_la}/sce_sys/livearea/contents/template.xml sce_sys/livearea/contents/template.xml)
+    ${_vpk_extra_files})
 endfunction()

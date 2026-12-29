@@ -53,6 +53,7 @@ typedef enum {
     MP5S_TURNS,        /* Computer Turns: Normal, Fast: two steps per picture in a COM's turn on a board; not in a network session (runtime/play_options.c) */
     MP5S_PARTY,        /* Party Setup: Standard, Last Used: the setup screens open with the last party's choices (runtime/play_options.c) */
     MP5S_SHAKE,        /* Screen Shake: On, Off: camera shakes are left out of the picture, the game's cameras are not touched (runtime/play_options.c) */
+    MP5S_LANGUAGE,     /* Language: English, Francais: the text of the game (French needs the European disc, GMPP01; the overlay is made from it; next start) */
     MP5S_COUNT
 } mp5s_id;
 

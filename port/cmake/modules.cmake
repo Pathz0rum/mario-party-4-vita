@@ -13,7 +13,7 @@ set(_modargs ${MP5_LINK_MODULES})
 if(MP5_MODULES_FILE)
   set(_modargs @${MP5_MODULES_FILE})
 endif()
-execute_process(COMMAND ${Python3_EXECUTABLE} ${PORTD}/tools/gen_modules.py ${MP5_ROOT} ${MODGEN} ${_modargs}
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${PORTD}/tools/gen_modules.py" "${MP5_ROOT}" "${MODGEN}" ${_modargs}
                 RESULT_VARIABLE _rc)
 if(NOT _rc EQUAL 0)
   message(FATAL_ERROR "gen_modules.py failed")
@@ -46,7 +46,7 @@ foreach(M ${MP5_LINK_MODULES})
   if(_first_src MATCHES "/src/REL/([^/]+)/")
     string(TOLOWER "${CMAKE_MATCH_1}" _krm)
     if(EXISTS ${PORTD}/include/port/kr/${_krm}.h)
-      target_compile_options(${tgt} PRIVATE "SHELL:-include ${PORTD}/include/port/kr/${_krm}.h")
+      target_compile_options(${tgt} PRIVATE "-include;${PORTD}/include/port/kr/${_krm}.h")
     endif()
   endif()
   set(pre ${CMAKE_BINARY_DIR}/modules/${M}.pre.o)
@@ -65,7 +65,7 @@ foreach(M ${MP5_LINK_MODULES})
     DEPENDS ${tgt} $<TARGET_OBJECTS:${tgt}> ${MP5_MODFOLD_LD} ${PORTD}/tools/check_module_sections.py
     COMMAND_EXPAND_LISTS VERBATIM)
   list(APPEND MP5_MODULE_OBJS ${fin})
-  list(APPEND MP5_MODULE_PAIRS "${MP5_MOD_${M}_NAME}=${P}=${fin}")
+  list(APPEND MP5_MODULE_PAIRS "${MP5_MOD_${M}_NAME}=${P}=modules/${M}.o")   # relative to the build dir (WORKING_DIRECTORY): no spaces in the argument
 endforeach()
 
 set(MP5_STUB_ARGS "")
@@ -80,7 +80,8 @@ list(LENGTH MP5_STUB_NAMES _nstub)
 message(STATUS "modules: ${_nlinked} linked, ${_nstub} stubbed (not ported yet)")
 set(MP5_MODULE_TABLE_C ${CMAKE_BINARY_DIR}/port_modules.c)
 add_custom_command(OUTPUT ${MP5_MODULE_TABLE_C}
-  COMMAND ${Python3_EXECUTABLE} ${PORTD}/tools/gen_module_table.py ${MP5_MODULE_TABLE_C} ${MP5_STUB_ARGS} ${MP5_MODULE_PAIRS}
+  COMMAND ${Python3_EXECUTABLE} ${PORTD}/tools/gen_module_table.py port_modules.c ${MP5_STUB_ARGS} ${MP5_MODULE_PAIRS}
+  WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
   DEPENDS ${MP5_MODULE_OBJS} ${PORTD}/tools/gen_module_table.py VERBATIM)
 set_source_files_properties(${MP5_MODULE_OBJS} PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
 

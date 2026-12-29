@@ -12,6 +12,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#ifndef DFT_BINARY
+#define DFT_BINARY 0
+#endif
 static char g_root[400];
 static int g_fail;
 #define CHECK(c, ...) do { if (!(c)) { printf("  FAIL: "); printf(__VA_ARGS__); printf("\n"); ++g_fail; } } while (0)
@@ -52,7 +55,7 @@ static int p_open(void* ctx, const char* path, Mp5DImgIO* io, uint64_t* size, vo
     (void) ctx;
     map_path(path, m, sizeof m);
     f = (PF*) malloc(sizeof *f);
-    f->fd = open(m, O_RDONLY);
+    f->fd = open(m, O_RDONLY | DFT_BINARY);
     if (f->fd < 0 || fstat(f->fd, &st)) { free(f); return -1; }
     io->ctx = f; io->read = p_read; *size = (uint64_t) st.st_size; *h = f;
     return 0;

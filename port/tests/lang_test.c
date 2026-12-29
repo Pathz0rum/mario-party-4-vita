@@ -28,16 +28,18 @@ int main(void)
     CHECK(mp5_lang_pick(MP5_SYS_JAPANESE, MP5_LANG_ON_DISC) == MP5_LANG_JAPAN);
     CHECK(mp5_lang_pick(MP5_SYS_FRENCH, MP5_LANG_ON_DISC) == MP5_LANG_ENGLISH);
     /* config values */
-    CHECK(mp5_lang_parse(NULL, MP5_SYS_GERMAN, MP5_LANG_DISC_MASK) == MP5_LANG_ENGLISH);
-    CHECK(mp5_lang_parse("auto", MP5_SYS_JAPANESE, MP5_LANG_ON_DISC) == MP5_LANG_JAPAN);
-    CHECK(mp5_lang_parse("en", MP5_SYS_JAPANESE, MP5_LANG_ON_DISC) == MP5_LANG_ENGLISH);
-    CHECK(mp5_lang_parse("ja", MP5_SYS_ENGLISH_US, MP5_LANG_DISC_MASK) == MP5_LANG_ENGLISH);   /* not cleared: English */
-    CHECK(mp5_lang_parse("xx", MP5_SYS_ENGLISH_US, MP5_LANG_DISC_MASK) == MP5_LANG_ENGLISH);
-    /* vita_lang.c through the config store */
-    setenv("MP5_SYS_LANG", "4", 1);                   /* German console */
+    /* Settings value `lang`: fr only when French is on the disc in use (GMPP01); English otherwise */
+    CHECK(mp5_lang_parse(NULL, 0, MP5_LANG_DISC_MASK) == MP5_LANG_ENGLISH);
+    CHECK(mp5_lang_parse("en", 0, MP5_LANG_DISC_MASK_EUR) == MP5_LANG_ENGLISH);
+    CHECK(mp5_lang_parse("fr", 0, MP5_LANG_DISC_MASK_EUR) == MP5_LANG_FRANCE);
+    CHECK(mp5_lang_parse("fr", 0, MP5_LANG_DISC_MASK) == MP5_LANG_ENGLISH);   /* USA disc: no French */
+    CHECK(mp5_lang_parse("de", 0, MP5_LANG_DISC_MASK_EUR) == MP5_LANG_ENGLISH);
+    CHECK(mp5_lang_parse("xx", 0, MP5_LANG_DISC_MASK_EUR) == MP5_LANG_ENGLISH);
+    /* vita_lang.c through the config store: the disc folder's sys/boot.bin names the disc */
+    melee_cfg_set("lang", "fr");
+    CHECK(mp5_lang_init() == MP5_LANG_ENGLISH && !strcmp(melee_cfg_get("lang_active"), "en"));   /* no disc_root: English */
+    melee_cfg_set("lang", "en");
     CHECK(mp5_lang_init() == MP5_LANG_ENGLISH && !strcmp(melee_cfg_get("lang_active"), "en") && mp5_lang_current() == MP5_LANG_ENGLISH);
-    melee_cfg_set("lang", "de");
-    CHECK(mp5_lang_init() == MP5_LANG_ENGLISH && !strcmp(melee_cfg_get("lang_active"), "en"));
     /* string table: every id has text, none empty, no stray line breaks */
     for (sys = 0; sys < MP5_STR_COUNT; ++sys) { CHECK(mp5_str(sys)[0] != 0); CHECK(!strchr(mp5_str(sys), '\n')); }
     CHECK(mp5_str(MP5_STR_COUNT)[0] == 0 && mp5_str(-1)[0] == 0);

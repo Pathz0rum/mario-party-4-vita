@@ -52,7 +52,7 @@ static int check_header(const unsigned char* h, const char* where, char* detail,
     int i;
     for (i = 0; i < 6; ++i) id[i] = (h[i] >= 32 && h[i] < 127) ? (char) h[i] : '?';
     id[6] = 0;
-    if (memcmp(h, "GMPE01", 6) == 0) return 0;
+    if (mp5_dfind_id_ok((const char*) h)) return 0;
     snprintf(detail, cap, "found in %s", where);
     bootui_set_disc_id(id);
     return BUI_ERR_WRONG_REV;

@@ -47,6 +47,7 @@ static const mp5s_desc kTable[MP5S_COUNT] = {
     [MP5S_TURNS]     = { "computer_turns", "Computer Turns", "Fast makes the turns of COM players on a board go by quicker.", 6, 0, 0, 2, { "normal", "fast" }, 0 },
     [MP5S_PARTY]     = { "party_setup", "Party Setup", "Last Used begins with the players, board and rules of your last party.", 6, 0, 0, 2, { "standard", "last" }, 0 },
     [MP5S_SHAKE]     = { "screen_shake", "Screen Shake", "Off keeps the picture still when something lands or blows up.", 6, 0, 0, 2, { "on", "off" }, 0 },
+    [MP5S_LANGUAGE]  = { "lang", "Language", "The text of the game. Francais needs the European disc (GMPP01) and applies at the next start.", 6, 0, 0, 2, { "en", "fr" }, 1 },
 };
 
 /* Display names of the choices, same order as the file values */
@@ -80,6 +81,7 @@ static const char* const kLabel[MP5S_COUNT][6] = {
     [MP5S_TURNS] = { "Normal", "Fast" },
     [MP5S_PARTY] = { "Standard", "Last Used" },
     [MP5S_SHAKE] = { "On", "Off" },
+    [MP5S_LANGUAGE] = { "English", "Francais" },
 };
 static const char* const kPageTitle[MP5S_PAGES] = { "Controls", "Vita", "Sound", "Picture", "Speed", "Graphics", "Game" };
 

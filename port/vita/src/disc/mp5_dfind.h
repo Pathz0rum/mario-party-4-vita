@@ -11,6 +11,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #include "mp5_dimg.h"
 
 #ifdef __cplusplus
@@ -49,7 +50,10 @@ typedef struct Mp5DFound {
 } Mp5DFound;
 
 #include "../../../include/port/game_id.h"
+/* the disc IDs the port accepts: GMPE01 (USA, the base game) and GMPP01 (PAL, for the French overlay).  Anything else is WRONG_GAME. */
 #define MP5_DFIND_WANTED GAME_DISC_ID
+#define MP5_DFIND_WANTED_EUR GAME_DISC_ID_EUR
+static inline int mp5_dfind_id_ok(const char* id6) { return memcmp(id6, MP5_DFIND_WANTED, 6) == 0 || memcmp(id6, MP5_DFIND_WANTED_EUR, 6) == 0; }
 
 /* explicit: a file named by config.txt (disc_iso= / disc_root=), tried first; may be NULL.  dirs: places in priority order (trailing slash optional);
  * dirs_deep[i] != 0 also looks one folder level down (ux0:data/mp4/<anything>/, ux0:download/<anything>/). */

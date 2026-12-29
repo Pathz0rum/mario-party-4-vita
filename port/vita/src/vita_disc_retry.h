@@ -45,7 +45,7 @@ static inline int mp5_disc_retry_read(const Mp5DiscRetryOps* o, Mp5DiscRetryStat
                 if (r == 0) return -2;
                 ++st->screens;
                 if (o->log) o->log("[iso] read failed after all retries: asking the player");
-                again = o->ask(o->ctx, "GMPE01.iso: read error (card or drive not answering)");
+                again = o->ask(o->ctx, "disc image: read error (card or drive not answering)");
                 if (again <= 0) { ++st->gave_up; return -1; }
                 if (o->now_ms() - t0 < 200u) { if (++quick >= MP5_DISC_QUICK_GIVEUP) { ++st->gave_up; return -1; } } else quick = 0;
                 attempt = 0;

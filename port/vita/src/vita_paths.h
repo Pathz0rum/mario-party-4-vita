@@ -9,7 +9,7 @@
 #define MELEE_HD_ROOT GAME_DATA_ROOT
 #endif
 
-/* The player's own GMPE01 disc, in one of two layouts:
+/* The player's own GMPE01 (USA) or GMPP01 (EUR) disc, in one of two layouts:
  *   dump file   any name, found by what is inside it (vita_disc_find.c: ISO / GCM / NKit / CISO / GCZ / WIA / RVZ in ux0:data/mp4, ux0:data, ux0:download, uma0:/imc0:data/mp4)
  *   extracted   ux0:data/mp4/game/{sys,files}/...  (Dolphin "Extract Entire Disc"), or ux0:data/mp4/{sys,files}/... directly
  * PS TV / USB storage (uma0:, imc0:) is searched the same way. */
